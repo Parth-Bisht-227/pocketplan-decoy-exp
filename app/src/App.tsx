@@ -42,8 +42,14 @@ export default function App() {
 
       {/* Same on both layouts, so it can't favour either variant. */}
       <footer className="disclosure">
-        Pocketplan is a demo product for a pricing experiment (Toggle Wars hackathon).
-        Nothing is sold or charged.
+        Pocketplan is a demo product for a pricing experiment built for{' '}
+        <a href="https://www.wemakedevs.org/hackathons/flagsmith" target="_blank" rel="noreferrer">
+          Toggle Wars
+        </a>
+        , the Flagsmith Experimentation Hackathon. Nothing is sold or charged.{' '}
+        <a href="https://github.com/Parth-Bisht-227/pocketplan-decoy-exp" target="_blank" rel="noreferrer">
+          Source on GitHub
+        </a>
       </footer>
 
       {checkout && (
