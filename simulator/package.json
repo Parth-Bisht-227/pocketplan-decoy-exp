@@ -1,0 +1,12 @@
+{
+  "name": "pocketplan-simulator",
+  "private": true,
+  "type": "module",
+  "description": "Simulates visitors on the Pocketplan pricing page and sends their exposures and purchases to Flagsmith",
+  "scripts": {
+    "simulate": "node simulate.mjs"
+  },
+  "dependencies": {
+    "@flagsmith/flagsmith": "^12.6.0"
+  }
+}
