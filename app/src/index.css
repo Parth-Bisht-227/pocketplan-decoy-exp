@@ -28,9 +28,6 @@ button { font: inherit; cursor: pointer; }
 .nav { display: flex; align-items: center; justify-content: space-between; padding: 24px 0; }
 .logo { font-family: 'Young Serif', Georgia, serif; font-size: 22px; font-weight: 400; display: flex; gap: 10px; align-items: center; }
 .logo-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: 16px; }
-.nav nav { display: flex; gap: 28px; align-items: center; font-size: 15px; color: var(--muted); }
-.nav nav a[aria-current] { color: var(--ink); font-weight: 600; }
-.nav-cta { border: 1px solid var(--line); padding: 8px 16px; border-radius: 999px; color: var(--ink); }
 
 .hero { text-align: center; padding: 56px 0 44px; }
 .eyebrow { text-transform: uppercase; letter-spacing: 0.14em; font-size: 13px; font-weight: 600; color: var(--accent); margin: 0 0 14px; }
@@ -63,6 +60,7 @@ button { font: inherit; cursor: pointer; }
 
 .loading { text-align: center; color: var(--muted); padding: 80px 0; }
 .fineprint { text-align: center; color: var(--muted); font-size: 14px; margin-top: 28px; }
+.disclosure { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); opacity: 0.85; }
 
 .overlay { position: fixed; inset: 0; background: rgba(29, 26, 22, 0.45); display: grid; place-items: center; padding: 24px; animation: fade 0.15s ease; }
 .modal { background: var(--card); border-radius: var(--radius); padding: 32px; width: min(420px, 100%); text-align: center; display: grid; gap: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18); }

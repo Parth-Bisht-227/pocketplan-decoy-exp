@@ -16,14 +16,9 @@ export default function App() {
   return (
     <div className="page">
       <header className="nav">
-        <a className="logo" href="/">
+        <span className="logo">
           <span className="logo-mark" aria-hidden>✈</span> Pocketplan
-        </a>
-        <nav>
-          <a href="#">How it works</a>
-          <a href="#" aria-current="page">Pricing</a>
-          <a href="#" className="nav-cta">Sign in</a>
-        </nav>
+        </span>
       </header>
 
       <main>
@@ -44,6 +39,12 @@ export default function App() {
 
         <p className="fineprint">Billed monthly in USD. Cancel any time.</p>
       </main>
+
+      {/* Same on both layouts, so it can't favour either variant. */}
+      <footer className="disclosure">
+        Pocketplan is a demo product for a pricing experiment (Toggle Wars hackathon).
+        Nothing is sold or charged.
+      </footer>
 
       {checkout && (
         <CheckoutModal
