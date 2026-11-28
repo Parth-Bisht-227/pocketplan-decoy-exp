@@ -4,6 +4,9 @@ An A/B test of the **decoy pricing effect**, run end to end with
 [Flagsmith Experimentation](https://docs.flagsmith.com/experimentation). Built for
 **Toggle Wars**, the Flagsmith Experimentation Hackathon by WeMakeDevs.
 
+**Live page:** https://parth-bisht-227.github.io/pocketplan-decoy-exp/
+(add `?debug` to see your variant and switch to a new visitor)
+
 Pocketplan is a small, fictional AI trip planner. Its pricing page shows one of two layouts:
 
 | Variant | Plans |
