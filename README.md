@@ -56,6 +56,11 @@ purchases are sent with `trackEvent`. Only the visitor's *behaviour* is simulate
 down in the script (three personas with different buying habits; the decoy mainly pushes "regular" travellers
 towards Pro).
 
+Simulated visitors were sent in waves so traffic arrives over time like a real site: a first wave of ~4,000 from a
+laptop, then 745 visitors every hour from a scheduled GitHub Action
+([`.github/workflows/simulate.yml`](.github/workflows/simulate.yml)) that stops itself after 8 waves, bringing the
+total to the 10,000 fixed in advance. Each run's summary on the Actions tab shows exactly what it sent.
+
 **What this shows, and what it doesn't:** Flagsmith never sees the model, only events, so the simulation shows that
 the experiment pipeline detects an effect correctly and fairly. It does not prove that real people respond to
 decoys this way; that's what real traffic on the deployed page is for.
