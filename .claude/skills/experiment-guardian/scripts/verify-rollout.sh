@@ -23,10 +23,17 @@ done
 if [ "$OK" -eq "$N" ]; then echo "Verified: $N/$N fresh identities get '$EXPECT' for $FLAG"
 else echo "MISMATCH: $OK/$N got '$EXPECT' (others:$SEEN). Roll back or investigate."; fi
 
+# Build the rollback from the flag's actual state. Observed after `complete` with control (Flagsmith Cloud,
+# Nov 2026): default value = control, every variant weight = 0, no overrides. Weights only apply to identified
+# users; unidentified SDK calls always get the default value.
+STATE=$(flagsmith flag get "$FLAG" --json --jq '"\(.value)\t\([.variants[] | "\(.key)=\(.weight)"] | join(","))"')
+IFS=$'\t' read -r DEFAULT WEIGHTS <<< "$STATE"
+echo "Flag state: default '$DEFAULT' · weights ${WEIGHTS:-none}"
 FIRST_KEY=${KEYS%%,*}
 if [ "$EXPECT" = control ]; then
-  echo "Undo (send everyone to '$FIRST_KEY'): flagsmith flag update $FLAG --weight $FIRST_KEY=100"
+  echo "Undo (everyone to '$FIRST_KEY'): flagsmith flag update $FLAG --weight $FIRST_KEY=100"
 else
-  echo "Rollback (everyone to control): flagsmith flag update $FLAG --weight $EXPECT=0   · kill switch: flagsmith flag disable $FLAG"
+  echo "Rollback (everyone to control): flagsmith flag update $FLAG --weight $EXPECT=0 --value control · kill switch: flagsmith flag disable $FLAG"
 fi
+echo "Note: 'flagsmith eval --identity' is a what-if check; the test identities are not saved in Flagsmith."
 [ "$OK" -eq "$N" ]
