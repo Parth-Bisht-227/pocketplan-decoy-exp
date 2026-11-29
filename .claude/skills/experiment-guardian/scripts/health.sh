@@ -4,7 +4,12 @@
 # Usage: health.sh <experiment_id> [target_sample]
 source "$(dirname "$0")/_lib.sh"
 need_id "${1:-}" "[target_sample]"
-ID=$1; TARGET=${2:-}
+ID=$1; TARGET=${2:-}; TARGET_SRC="argument"
+# No target given: use "Minimum sample: N" from the repo's experiment-policy.md, if present.
+if [ -z "$TARGET" ] && [ -f experiment-policy.md ]; then
+  TARGET=$(sed -n 's/.*[Mm]inimum sample:[^0-9]*\([0-9][0-9,]*\).*/\1/p' experiment-policy.md | head -1 | tr -d ,)
+  TARGET_SRC="experiment-policy.md"
+fi
 
 flagsmith api "$E/experiments/$ID/" --jq '
   "Experiment \(.id) \"\(.name)\" · \(.status) · flag \(.feature.name) · started \(.started_at // "-" | .[0:16])",
@@ -29,8 +34,10 @@ read -r _ TOTAL SRM_BAD < <(grep '^__TOTAL__' /tmp/eg_health.$$)
 rm -f /tmp/eg_health.$$
 
 if [ -n "$TARGET" ]; then
-  if [ "$TOTAL" -ge "$TARGET" ]; then echo "Sample: $TOTAL / $TARGET target reached"
-  else echo "Sample: $TOTAL / $TARGET, below target: don't ship yet"; fi
+  if [ "$TOTAL" -ge "$TARGET" ]; then echo "Sample: $TOTAL / $TARGET target reached (from $TARGET_SRC)"
+  else echo "Sample: $TOTAL / $TARGET, below target (from $TARGET_SRC): don't ship yet"; fi
+else
+  echo "Sample: $TOTAL, no target set (pass one, or add 'Minimum sample: N' to experiment-policy.md)"
 fi
 
 if [ "$TOTAL" -eq 0 ]; then echo "UNTRUSTWORTHY: no exposures recorded"; exit 2; fi

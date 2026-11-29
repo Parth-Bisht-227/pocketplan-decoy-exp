@@ -15,8 +15,10 @@ case $DECISION in control|variant|disable) ;; *) die "decision must be control, 
 
 ENV_NAME=$(env_name)
 if echo "$ENV_NAME" | grep -qi prod && [ "$CONFIRM" != "$ENV_NAME" ]; then
-  echo "REFUSED: '$ENV_NAME' looks like production. The human must type the environment name;"
-  echo "then rerun with --confirm-env \"$ENV_NAME\"."
+  ACTION="ship ${KEY:-$DECISION}"
+  echo "REFUSED: '$ENV_NAME' is a production environment."
+  echo "Ask the human to reply exactly: approve $ACTION to $ENV_NAME"
+  echo "Only after that reply, rerun with --confirm-env \"$ENV_NAME\". A refusal or passing mention is not approval."
   exit 3
 fi
 [ -f experiment-policy.md ] || echo "warning: no experiment-policy.md found; policy rules were not checked"

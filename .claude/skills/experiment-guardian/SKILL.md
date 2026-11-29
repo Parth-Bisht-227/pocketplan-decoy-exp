@@ -24,7 +24,23 @@ https://docs.flagsmith.com/experimentation/set-up-with-a-coding-agent
 - Keep output small: use the scripts; when calling the CLI yourself, always use `--jq` to fetch only what you need.
 - Never print API keys or tokens. Never `cat` credential files.
 - **Production:** never run a write action on an environment whose name contains "prod" unless the human has
-  typed that environment's exact name in this conversation. The ship script enforces this.
+  explicitly approved **this specific action in that environment, naming it** (e.g. "yes, ship the decoy to
+  Production"). Mentioning the name in any other sentence, especially a refusal like "don't push to production",
+  is **not** approval. If in doubt, ask again.
+
+## What enforces what
+
+| Rule | Enforced by |
+|---|---|
+| Production guard: write actions refused without `--confirm-env "<name>"` | `ship.sh` (exit 3) |
+| Completing is dry-run by default; executes only with `--yes` | `ship.sh` |
+| Minimum sample: `Minimum sample: N` in `experiment-policy.md` | `health.sh` reports below/reached |
+| Untrustworthy (no exposures or SRM) means stop | `health.sh` (exit 2) |
+| Rule-based verdict; no winner while a guardrail is losing | `analyse.sh` |
+| Every other policy line (thresholds, guardrail required, learned rules) | you, reading `experiment-policy.md` before each risky action |
+
+Only pass `--yes` or `--confirm-env` after the human approved that exact action. The flags exist to make the
+approval explicit, not to be added by default.
 
 ## Risk table
 
@@ -41,7 +57,8 @@ https://docs.flagsmith.com/experimentation/set-up-with-a-coding-agent
 `bash scripts/list.sh` lists experiments with their status. If more than one is running, ask which. Never guess.
 
 ### 2. Health check (automatic)
-`bash scripts/health.sh <id> [target_sample]`. Take the target from the policy file if it defines one.
+`bash scripts/health.sh <id> [target_sample]`. Without a target it reads `Minimum sample: N` from
+`experiment-policy.md`.
 
 - Exit code 2 = untrustworthy (no exposures, or a sample ratio mismatch). **Stop.** Explain and do not analyse
   or ship. Suggest checks: one variant crashing, redirects bypassing bucketing, events lost before flush.
@@ -73,7 +90,7 @@ one-way (results freeze, the flag is unlocked and its default changes). Only aft
 ```bash
 bash scripts/ship.sh <id> control            # keep control
 bash scripts/ship.sh <id> variant <key>      # ship a variant
-# add --confirm-env "<Exact Env Name>" only if the human typed it, for production environments
+# production only: add --confirm-env "<Exact Env Name>" after the human approved this action there by name
 ```
 
 ### 6. Verify (automatic)
