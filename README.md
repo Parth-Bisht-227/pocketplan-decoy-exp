@@ -28,6 +28,10 @@ Pocketplan is a small, fictional AI trip planner. Its pricing page shows one of 
 | `control` | Starter $12 · Pro $29 |
 | `decoy` | Starter $12 · **Plus $26** · Pro $29 |
 
+| `control` | `decoy` |
+|---|---|
+| ![Control: two plans](docs/layout-control.png) | ![Decoy: three plans](docs/layout-decoy.png) |
+
 Plus is the decoy. It costs almost as much as Pro but offers far less (15 trip plans vs unlimited, and none of
 Pro's extras), so it should make Pro look like the obvious deal.
 
