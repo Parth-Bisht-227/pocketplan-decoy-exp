@@ -91,7 +91,9 @@ Experiment 1775 ran from 28 Nov 19:32 UTC to 29 Nov 11:30 UTC. **10,027 visitors
 | Purchase rate | guardrail | **−11.6%** | −18.9% to −4.2% | 0.1% | **losing** |
 | Pro plan chosen | secondary | **+27.4%** | +11.1% to +43.7% | 100% | winning |
 
-<!-- screenshots: docs/results.png (results page) and docs/exposures.png (exposures chart) -->
+![Flagsmith results while running: the banner recommends rolling out the decoy](docs/dashboard-before.png)
+![Primary metric analysis: +6.4%, credible interval crosses zero](docs/analysis.png)
+![Exposures over time, split 49/51](docs/exposures.png)
 
 **What it means**
 - **The decoy effect is real here:** next to Plus, Pro looked like the deal, and 27% more buyers picked it.
@@ -121,8 +123,13 @@ Run with the `experiment-guardian` skill in a fresh Claude Code session
 5. **Verify:** 5/5 fresh identities get `control`; the flag's default is `control` with `decoy` at weight 0.
 6. **Record:** report written; no policy change, because the human agreed with the verdict.
 
-The whole run used about **27k tokens** of conversation (loading the skill, all script output and the replies),
-on top of Claude Code's fixed ~55k system and tool context.
+![The skill's verdict: HOLD, a guardrail is losing](docs/skill-verdict.png)
+![Explicit approval before the one-way complete](docs/skill-shipped.png)
+![After: completed, control rolled out to everyone, while the banner still suggests the decoy](docs/dashboard-after.png)
+
+**Cost of the whole run** (Claude Code `/usage`, Opus 5.5): **$0.73**, **6.2k output tokens**, about 1m30s of API
+time. The conversation itself (loading the skill, all script output and the replies) was about 27k tokens of
+context, on top of Claude Code's fixed ~55k system and tool context.
 
 ## The skill: `experiment-guardian`
 
