@@ -1,52 +1,57 @@
-name: Simulated visitors (hourly)
+name: Simulated visitors
 
-# Sends one wave of simulated visitors to the running Flagsmith experiment every hour,
-# so traffic arrives over time like a real site. Stops by itself after MAX_RUNS successful
-# waves (the sample size was fixed in advance at 10,000 visitors in total).
+# Sends waves of simulated visitors to the running Flagsmith experiment, spaced out in time
+# so traffic arrives gradually like a real site.
+#
+# History: this first ran on an hourly cron, but GitHub delays or drops scheduled runs under
+# load (only 1 of ~7 overnight runs fired). So now one manually started job sends all the
+# remaining waves itself, sleeping between them.
+#
+# Sample size was fixed in advance at ~10,000 visitors in total:
+#   ~4,000 from a laptop + 2 waves of 745 from this workflow + 6 more waves of 745.
 
 on:
-  schedule:
-    - cron: '17 * * * *' # every hour at :17 (GitHub may delay scheduled runs a little)
   workflow_dispatch:
+    inputs:
+      waves:
+        description: Number of waves to send
+        default: '6'
+      visitors_per_wave:
+        description: Visitors per wave
+        default: '745'
+      minutes_between:
+        description: Minutes to wait between waves
+        default: '20'
 
 permissions:
   contents: read
-  actions: read
-
-env:
-  VISITORS_PER_RUN: 745
-  MAX_RUNS: 8
 
 jobs:
   simulate:
     runs-on: ubuntu-latest
+    timeout-minutes: 300
     steps:
-      - name: Check how many waves have run
-        id: budget
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          done=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow simulate.yml --status success --limit 100 --json databaseId --jq length)
-          echo "Completed waves: $done of $MAX_RUNS"
-          if [ "$done" -ge "$MAX_RUNS" ]; then echo "run=false" >> "$GITHUB_OUTPUT"; else echo "run=true" >> "$GITHUB_OUTPUT"; fi
-
-      - if: steps.budget.outputs.run == 'true'
-        uses: actions/checkout@v7
-
-      - if: steps.budget.outputs.run == 'true'
-        uses: actions/setup-node@v7
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: simulator/package-lock.json
-
-      - if: steps.budget.outputs.run == 'true'
-        name: Send a wave of simulated visitors
+      - run: npm ci
+        working-directory: simulator
+      - name: Send waves of simulated visitors
         working-directory: simulator
         env:
           # Client-side environment key: public by design, stored as a repo variable.
           FLAGSMITH_ENVIRONMENT_ID: ${{ vars.VITE_FLAGSMITH_ENVIRONMENT_ID }}
+          WAVES: ${{ inputs.waves }}
+          PER_WAVE: ${{ inputs.visitors_per_wave }}
+          GAP: ${{ inputs.minutes_between }}
         run: |
-          npm ci
-          node simulate.mjs --users "$VISITORS_PER_RUN" --concurrency 16 | tr '\r' '\n' | grep -v '^  [0-9]*/' | tee out.txt
-          { echo '### Wave sent'; echo '```'; cat out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          echo '### Waves sent' >> "$GITHUB_STEP_SUMMARY"
+          for i in $(seq 1 "$WAVES"); do
+            echo "== Wave $i of $WAVES at $(date -u +%H:%M) UTC"
+            node simulate.mjs --users "$PER_WAVE" --concurrency 16 | tr '\r' '\n' | grep -v '^  [0-9]*/' | tee out.txt
+            { echo "**Wave $i** at $(date -u +%H:%M) UTC"; echo '```'; tail -3 out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            if [ "$i" -lt "$WAVES" ]; then sleep $((GAP * 60)); fi
+          done
