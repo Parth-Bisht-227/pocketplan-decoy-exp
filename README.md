@@ -58,9 +58,10 @@ down in the script (three personas with different buying habits; the decoy mainl
 towards Pro).
 
 Simulated visitors were sent in waves so traffic arrives over time like a real site: a first wave of ~4,000 from a
-laptop, then 745 visitors every hour from a scheduled GitHub Action
-([`.github/workflows/simulate.yml`](.github/workflows/simulate.yml)) that stops itself after 8 waves, bringing the
-total to the 10,000 fixed in advance. Each run's summary on the Actions tab shows exactly what it sent.
+laptop, then waves of 745 from a GitHub Action ([`.github/workflows/simulate.yml`](.github/workflows/simulate.yml)),
+bringing the total to the 10,000 fixed in advance. We first tried an hourly cron, but GitHub delayed or dropped most
+scheduled runs overnight (1 of ~7 fired), so the remaining waves run from one job that sleeps 20 minutes between
+waves. Each run's summary on the Actions tab shows exactly what it sent.
 
 **What this shows, and what it doesn't:** Flagsmith never sees the model, only events, so the simulation shows that
 the experiment pipeline detects an effect correctly and fairly. It does not prove that real people respond to
